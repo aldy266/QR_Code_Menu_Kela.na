@@ -210,6 +210,7 @@ body {
   position: relative;
   white-space: nowrap;
   flex-shrink: 0;
+  touch-action: manipulation;
   transition: color 0.2s ease;
 }
 
@@ -263,19 +264,19 @@ body {
   animation: pageEnterUp 0.38s var(--ease-out-expo) both;
 }
 
-.menu-body.leave-to-left {
-  opacity: 0;
-  transform: translate3d(-14px, 0, 0);
-}
-
-.menu-body.leave-to-right {
-  opacity: 0;
-  transform: translate3d(14px, 0, 0);
-}
-
+.menu-body.leave-to-left,
+.menu-body.leave-to-right,
 .menu-body.leave-to-down {
   opacity: 0;
-  transform: translate3d(0, 10px, 0);
+  pointer-events: none;
+}
+
+.footer {
+  transition: opacity 0.14s ease;
+}
+
+.footer.is-swapping {
+  opacity: 0;
 }
 
 .menu-section {

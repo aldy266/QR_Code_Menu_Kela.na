@@ -1,5 +1,5 @@
 /* =========================================================
-   MAIN.JS — ZERO-RELOAD TAB SWAP (BEBAS GLITCH SCROLL HP),
+   MAIN.JS — ZERO-RELOAD TAB SWAP (BEBAS GLITCH & LONCAT HP),
    ANIMASI MUNCUL SATU PER SATU, KILAS SENTUH HP, & TOMBOL ↑
 ========================================================= */
 
@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const MENU_PAGES = ['coffee', 'non-coffee', 'food', 'playbox'];
   const shell = document.querySelector('.mobile-shell');
   const menuBody = document.querySelector('.menu-body');
+  const footer = document.querySelector('.footer');
   const tabLinks = Array.from(document.querySelectorAll('.tabs .tab-link'));
   const isLocalFile = window.location.protocol === 'file:';
   const isLocalHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
@@ -36,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!menuBody) return;
     const revealNodes = menuBody.querySelectorAll('.barista-card, .playbox-hero, .rate-card, .sec-head, .menu-row');
     const totalCount = Math.max(revealNodes.length, 1);
-    const stepMs = Math.round(Math.min(44, Math.max(18, 480 / totalCount)));
+    const stepMs = Math.round(Math.min(42, Math.max(18, 460 / totalCount)));
 
     revealNodes.forEach((node, idx) => {
       node.style.setProperty('--stagger-delay', `${idx * stepMs}ms`);
@@ -83,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ====== HELPER 3: PRE-FETCH & CACHE 4 HALAMAN MENU DI RAM ======
+  // ====== HELPER 3: PRE-FETCH & CACHE 4 HALAMAN MENU DI RAM SEGERA (0ms DELAY) ======
   async function loadPageData(pageKey) {
     if (pageCache.has(pageKey)) return pageCache.get(pageKey);
     const fetchUrl = pageToUrl(pageKey);
@@ -108,22 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Hentikan inersia scroll cepat di HP (iOS & Android) dengan bersih tanpa lompat
-  function resetScrollClean() {
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    if (scrollTopBtn) scrollTopBtn.classList.remove('is-visible');
-  }
-
-  function releaseScrollLock() {
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
-  }
-
-  // Simpan halaman aktif saat ini ke cache + preload 3 tab menu lain di latar belakang
+  // Simpan halaman aktif saat ini ke cache + langsung preload 3 tab lainnya (0ms!)
   if (canInstantSwap && MENU_PAGES.includes(currentPage)) {
     pageCache.set(currentPage, {
       title: document.title,
@@ -132,13 +118,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (history.replaceState) {
       history.replaceState({ page: currentPage }, '', pageToUrl(currentPage));
     }
-    setTimeout(() => {
-      MENU_PAGES.forEach((p) => {
-        if (p !== currentPage) {
-          loadPageData(p).catch(() => {});
-        }
-      });
-    }, 120);
+    MENU_PAGES.forEach((p) => {
+      if (p !== currentPage) {
+        loadPageData(p).catch(() => {});
+      }
+    });
   }
 
   // ====== 1. ANIMASI AWAL SAAT HALAMAN PERTAMA DIBUKA ======
@@ -151,15 +135,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ====== 2. PERBAIKAN BUG TOMBOL BACK DI IPHONE / SAFARI (bfcache) ======
   window.addEventListener('pageshow', () => {
-    releaseScrollLock();
     if (shell) shell.classList.remove('page-leaving');
     document.querySelectorAll('.cta-btn.is-tapped').forEach((el) => el.classList.remove('is-tapped'));
     if (menuBody) {
+      menuBody.style.transition = '';
       menuBody.classList.remove('leave-to-left', 'leave-to-right', 'leave-to-down');
     }
+    if (footer) footer.classList.remove('is-swapping');
   });
 
-  // ====== 3. SWAP TAB INSTAN BEBAS GLITCH (MESKI SEDANG SCROLL CEPAT DI HP!) ======
+  // ====== 3. SWAP TAB INSTAN BEBAS LONCAT & BEBAS KEDIP FOOTER ======
   async function swapMenuTab(targetPage, pushHistory = true) {
     if (!canInstantSwap) return false;
     if (targetPage === currentPage) {
@@ -173,22 +158,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const dir = nextIdx > prevIdx ? 'right' : 'left';
 
     updateActiveTab(targetPage);
-    menuBody.classList.remove('leave-to-left', 'leave-to-right');
+    if (scrollTopBtn) scrollTopBtn.classList.remove('is-visible');
+
+    // Redupkan isi menu & footer bersamaan (cegah footer loncat di tengah layar!)
+    menuBody.style.transition = 'opacity 0.1s ease';
     menuBody.classList.add(dir === 'right' ? 'leave-to-left' : 'leave-to-right');
+    if (footer) footer.classList.add('is-swapping');
 
     try {
       const [data] = await Promise.all([
         loadPageData(targetPage),
-        new Promise((resolve) => setTimeout(resolve, 130)),
+        new Promise((resolve) => setTimeout(resolve, 100)),
       ]);
 
-      // Jika pengguna keburu klik tab lain lagi, batalkan swap lama dengan rapi
       if (myToken !== swapToken) return false;
 
-      // 1) Hentikan momentum scroll HP & reset ke atas SEBELUM ganti isi HTML (anti loncat!)
-      resetScrollClean();
-
-      // 2) Tukar isi HTML & pasang .reveal-item (opacity: 0) SEMENTARA menuBody masih tersembunyi (0 kedip!)
+      // Matikan transisi menuBody sejenak agar tidak bentrok dengan .reveal-item
+      menuBody.style.transition = 'none';
       menuBody.innerHTML = data.bodyHTML;
       prepareStaggerReveal(dir);
       bindTouchGlow();
@@ -200,17 +186,24 @@ document.addEventListener('DOMContentLoaded', () => {
         history.pushState({ page: targetPage }, '', pageToUrl(targetPage));
       }
 
-      // 3) Tunggu 1 frame agar scroll top stabil, lalu buka kunci & tampilkan animasi mulus
+      // Reset scroll halus ke atas tanpa overflow:hidden (mencegah address bar HP lompat!)
+      if (window.scrollY > 0) {
+        window.scrollTo(0, 0);
+      }
+
+      // Buka menuBody langsung (anak .reveal-item sudah opacity: 0 dan mulai meluncur halus!)
+      menuBody.classList.remove('leave-to-left', 'leave-to-right');
+
       requestAnimationFrame(() => {
         if (myToken !== swapToken) return;
-        window.scrollTo(0, 0);
-        releaseScrollLock();
-        menuBody.classList.remove('leave-to-left', 'leave-to-right');
+        menuBody.style.transition = '';
+        if (footer) footer.classList.remove('is-swapping');
       });
 
       return true;
     } catch {
-      releaseScrollLock();
+      menuBody.style.transition = '';
+      if (footer) footer.classList.remove('is-swapping');
       window.location.href = pageToUrl(targetPage);
       return false;
     }

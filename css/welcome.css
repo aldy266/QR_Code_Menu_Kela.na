@@ -1,0 +1,254 @@
+/* =========================================================
+   WELCOME.CSS — KHUSUS HALAMAN 01 (WELCOME / PEMBUKA)
+   Sesuai Frame Figma: "01 — Welcome"
+   Responsif otomatis untuk HP (iPhone & Android),
+   mode landscape, Tablet, hingga Laptop / Desktop
+========================================================= */
+
+/* ====== 1. LATAR HIJAU TUA BERGRADASI & ORNAMEN ====== */
+html,
+body {
+  background: #062315;
+}
+
+.welcome-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: calc(clamp(24px, 5.5vh, 44px) + var(--safe-top));
+  padding-bottom: calc(clamp(26px, 5.5vh, 48px) + var(--safe-bottom));
+  padding-left: max(clamp(22px, 6.5vw, 40px), var(--safe-left), calc((100% - var(--container-max)) / 2 + var(--pad-x)));
+  padding-right: max(clamp(22px, 6.5vw, 40px), var(--safe-right), calc((100% - var(--container-max)) / 2 + var(--pad-x)));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(circle at 80% 15%, #125435 0%, #0b3b24 55%, #062315 100%);
+  color: var(--paper-top);
+  overflow: hidden;
+}
+
+.welcome-ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.welcome-top,
+.welcome-mid,
+.welcome-bot {
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-top {
+  animation: welcomeFadeUp 0.55s var(--ease-out-expo) both;
+}
+
+.welcome-bot {
+  width: 100%;
+  animation: welcomeFadeUp 0.62s var(--ease-out-expo) 0.14s both;
+}
+
+/* ====== 2. TEKS EDITORIAL TENGAH ====== */
+.welcome-mid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 3vw, 22px);
+  margin: auto 0;
+  padding: clamp(20px, 4.5vh, 40px) 0;
+  animation: welcomeFadeUp 0.6s var(--ease-out-expo) 0.07s both;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: clamp(10px, 2.6vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--brass);
+}
+
+.eyebrow-bar {
+  width: clamp(18px, 5vw, 28px);
+  height: 1.5px;
+  background: rgba(215, 192, 121, 0.85);
+}
+
+.welcome-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  font-size: clamp(32px, 9.2vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--paper-top);
+}
+
+.welcome-desc {
+  font-size: clamp(13.5px, 3.6vw, 16.5px);
+  line-height: 1.65;
+  color: #c4d4ca;
+  max-width: min(100%, 480px);
+}
+
+.welcome-loc {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: clamp(11.5px, 3vw, 13.5px);
+  font-weight: 500;
+  color: var(--brass);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.welcome-loc:hover,
+.welcome-loc:focus-visible {
+  color: var(--brass-rich);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+/* ====== 3. TOMBOL UTAMA "BUKA DAFTAR MENU" (ANIMASI EMAS LEMBUT & TAP GOLD JELAS) ====== */
+.cta-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(50px, 7vh, 58px);
+  border-radius: 14px;
+  border: 1.5px solid rgba(215, 181, 78, 0.55);
+  background: var(--paper-top);
+  color: var(--green-dark);
+  text-decoration: none;
+  font-size: clamp(14px, 3.6vw, 15.5px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(4, 24, 13, 0.26);
+  transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  animation: ctaGoldBreath 4.6s ease-in-out infinite;
+}
+
+/* Kilau cahaya lembut melintas perlahan */
+.cta-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 248, 220, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: ctaGoldSweep 4.6s ease-in-out infinite;
+}
+
+.cta-btn:hover,
+.cta-btn:focus-visible,
+.cta-btn.is-tapped {
+  animation: none;
+  background: linear-gradient(180deg, #e5c663 0%, #d4ae41 100%);
+  border-color: #ecd178;
+  color: var(--green-dark);
+  box-shadow: 0 12px 28px rgba(212, 174, 65, 0.42);
+  outline: none;
+}
+
+.cta-btn:hover,
+.cta-btn:focus-visible {
+  transform: translateY(-2px);
+}
+
+.cta-btn:active,
+.cta-btn.is-tapped {
+  transform: scale(0.975);
+}
+
+.cta-btn:hover::after,
+.cta-btn.is-tapped::after {
+  opacity: 0;
+}
+
+/* ====== 4. PENYESUAIAN TABLET, LAPTOP & HP MODE LANDSCAPE ====== */
+@media (min-width: 640px) {
+  .cta-btn {
+    max-width: 340px;
+  }
+}
+
+/* Mode landscape di HP (tinggi layar pendek) agar tombol tetap terlihat */
+@media (max-height: 540px) and (orientation: landscape) {
+  .welcome-screen {
+    padding-top: calc(16px + var(--safe-top));
+    padding-bottom: calc(18px + var(--safe-bottom));
+  }
+
+  .welcome-mid {
+    gap: 10px;
+    padding: 14px 0;
+  }
+
+  .welcome-title {
+    font-size: clamp(26px, 5vw, 38px);
+  }
+
+  .cta-btn {
+    height: 46px;
+    max-width: 280px;
+  }
+}
+
+@keyframes ctaGoldBreath {
+  0%, 100% {
+    background-color: var(--paper-top);
+    border-color: rgba(215, 181, 78, 0.45);
+    box-shadow: 0 8px 20px rgba(4, 24, 13, 0.24);
+  }
+  50% {
+    background-color: #e2c25d;
+    border-color: #ebd07a;
+    box-shadow: 0 10px 28px rgba(212, 174, 65, 0.38);
+  }
+}
+
+@keyframes ctaGoldSweep {
+  0%, 35% {
+    left: -120%;
+  }
+  75%, 100% {
+    left: 150%;
+  }
+}
+
+@keyframes welcomeFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-top,
+  .welcome-mid,
+  .welcome-bot,
+  .cta-btn,
+  .cta-btn::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

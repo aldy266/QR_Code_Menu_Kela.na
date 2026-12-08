@@ -1,0 +1,681 @@
+/* =========================================================
+   GLOBAL.CSS — GAYA UTAMA KELA.NA COFFEE & SPACE
+   Dipakai oleh semua halaman (Welcome, Coffee, Non-Coffee,
+   Food & Snack, dan Playbox PS4)
+   Mendukung penyesuaian otomatis: HP (iPhone & Android),
+   Tablet, hingga Laptop / Desktop semua resolusi
+========================================================= */
+
+/* Transisi lintas halaman bawaan browser modern (tanpa kedip putih dari Welcome ke Menu) */
+@view-transition {
+  navigation: auto;
+}
+
+/* ====== 1. WARNA BRAND & UKURAN RESPONSIF KELA.NA ====== */
+:root {
+  --paper-top: #f9f7f2;
+  --paper-mid: #f5f2eb;
+  --paper-bot: #efece3;
+  --white: #ffffff;
+  --tint: #eae5da;
+  --green: #0b3b24;
+  --green-dark: #072717;
+  --brass: #d7c079;
+  --brass-rich: #e5cf82;
+  --brass-text: #8c7a42;
+  --brass-price: #b08a2e;
+  --ink: #15201a;
+  --muted: #66736b;
+  --sage-light: #b8cbbf;
+  --line: #e4dfd4;
+
+  /* Ukuran otomatis mengikuti lebar layar & area aman HP (notch/home bar) */
+  --container-max: 1040px;
+  --pad-x: clamp(16px, 5.2vw, 32px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Kurva animasi modern ala aplikasi native (halus tanpa glitch) */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ====== 2. RESET DASAR & WADAH UTAMA ADAPTIF ====== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  min-height: 100%;
+  background: var(--paper-mid);
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100%;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--paper-mid);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Wadah utama penuh otomatis mengikuti ukuran layar perangkat */
+.mobile-shell {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(170deg, var(--paper-top) 0%, var(--paper-mid) 50%, var(--paper-bot) 100%);
+  transition: opacity 0.2s var(--ease-in-out-smooth), transform 0.2s var(--ease-in-out-smooth);
+}
+
+.mobile-shell.page-leaving {
+  opacity: 0;
+}
+
+.mobile-shell.page-leaving-up {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+}
+
+.mobile-shell.page-leaving-down {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+}
+
+/* ====== 3. TEKSTUR KERTAS HALUS (PAPER GRAIN) ====== */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.04;
+  background-image: radial-gradient(#0b3b24 0.75px, transparent 0.75px);
+  background-size: 18px 18px;
+}
+
+/* ====== 4. LOGO BRAND KELA.NA (HEADER KIRI) ====== */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(9px, 2.4vw, 12px);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.logo-circle {
+  width: clamp(32px, 8.5vw, 38px);
+  height: clamp(32px, 8.5vw, 38px);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: clamp(13.5px, 3.6vw, 16px);
+  color: var(--brass-rich);
+  background: rgba(7, 39, 23, 0.72);
+  border: 1px solid rgba(215, 192, 121, 0.65);
+  flex-shrink: 0;
+}
+
+.logo-circle.solid {
+  background: var(--green);
+  border-color: rgba(215, 192, 121, 0.55);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: clamp(17.5px, 4.6vw, 21px);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  color: var(--paper-top);
+}
+
+.brand-name.dark {
+  color: var(--green);
+}
+
+.brand-sub {
+  font-size: clamp(8px, 2.1vw, 9.5px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.brand-sub.dark {
+  color: var(--brass-text);
+}
+
+/* ====== 5. HEADER & TAB KATEGORI (STICKY ATAS) ====== */
+.sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(248, 246, 241, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding-top: var(--safe-top);
+}
+
+.top-bar {
+  padding: clamp(14px, 4vw, 20px) max(var(--pad-x), var(--safe-right)) 10px max(var(--pad-x), var(--safe-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tabs {
+  display: flex;
+  justify-content: space-between;
+  gap: clamp(8px, 3vw, 20px);
+  padding: 4px max(var(--pad-x), var(--safe-right)) 0 max(var(--pad-x), var(--safe-left));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-link {
+  text-decoration: none;
+  font-size: clamp(12.5px, 3.4vw, 14.5px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  padding: 8px 2px 12px;
+  position: relative;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.tab-link:hover {
+  color: var(--green);
+}
+
+.tab-link.active {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.tab-link.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--green);
+  transform: translateX(-50%);
+  animation: tabLineIn 0.34s var(--ease-out-expo) both;
+}
+
+/* ====== 6. ISI KONTEN MENU & BARIS HARGA ====== */
+.menu-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: clamp(18px, 4.8vw, 32px) max(var(--pad-x), var(--safe-right)) clamp(28px, 6vw, 48px) max(var(--pad-x), var(--safe-left));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 5.5vw, 32px);
+  transition: opacity 0.17s var(--ease-in-out-smooth), transform 0.17s var(--ease-in-out-smooth);
+}
+
+/* Transisi tunggal bebas kedip/glitch saat pindah kategori menu */
+.menu-body.enter-from-right {
+  animation: pageEnterFromRight 0.34s var(--ease-out-expo) both;
+}
+
+.menu-body.enter-from-left {
+  animation: pageEnterFromLeft 0.34s var(--ease-out-expo) both;
+}
+
+.menu-body.enter-from-bottom {
+  animation: pageEnterUp 0.38s var(--ease-out-expo) both;
+}
+
+.menu-body.leave-to-left {
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
+}
+
+.menu-body.leave-to-right {
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+}
+
+.menu-body.leave-to-down {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+}
+
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sec-head {
+  padding-bottom: 10px;
+}
+
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: clamp(19px, 4.8vw, 23px);
+  letter-spacing: -0.01em;
+  color: var(--green);
+}
+
+.sec-sub {
+  font-size: clamp(11.5px, 3vw, 13px);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Baris tiap item menu: hover di laptop/mouse & kilas sentuh lembut di HP */
+.menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(11px, 3vw, 14px) 10px;
+  margin: 0 -10px;
+  border-radius: 10px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.menu-row:last-child {
+  border-bottom: none;
+}
+
+/* Efek hover khusus perangkat mouse (laptop/desktop) agar tidak nyangkut di HP */
+@media (hover: hover) and (pointer: fine) {
+  .menu-row:hover {
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 10px rgba(11, 59, 36, 0.04);
+  }
+
+  .menu-row:hover .item-name {
+    color: var(--green);
+  }
+
+  .menu-row:hover .item-price {
+    color: var(--brass-price);
+  }
+}
+
+/* Efek kilas sentuh lembut di layar HP (muncul sesaat lalu kembali polos) */
+.menu-row.is-touched {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 10px rgba(11, 59, 36, 0.05);
+}
+
+.menu-row.is-touched .item-name {
+  color: var(--green);
+}
+
+.menu-row.is-touched .item-price {
+  color: var(--brass-price);
+}
+
+.item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.item-name {
+  font-size: clamp(13.5px, 3.7vw, 15.5px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  transition: color 0.15s ease;
+}
+
+.item-note {
+  font-size: clamp(11px, 2.9vw, 12px);
+  color: var(--muted);
+}
+
+.item-price {
+  font-size: clamp(13.5px, 3.7vw, 15.5px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--green);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+/* ====== 7. FOOTER HIJAU TUA KELA.NA ====== */
+.footer {
+  position: relative;
+  z-index: 1;
+  background: var(--green);
+  color: var(--paper-top);
+  padding-top: clamp(26px, 5vw, 38px);
+  padding-bottom: calc(clamp(28px, 6vw, 40px) + var(--safe-bottom));
+  padding-left: max(var(--pad-x), var(--safe-left), calc((100% - var(--container-max)) / 2 + var(--pad-x)));
+  padding-right: max(var(--pad-x), var(--safe-right), calc((100% - var(--container-max)) / 2 + var(--pad-x)));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer-accent {
+  width: 40px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(215, 192, 121, 0.8);
+}
+
+.footer-brand-name {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: clamp(21px, 5.2vw, 25px);
+  letter-spacing: -0.01em;
+  color: var(--paper-top);
+}
+
+.footer-brand-sub {
+  font-size: clamp(11.5px, 3vw, 13px);
+  font-weight: 500;
+  color: var(--brass);
+  margin-top: 2px;
+}
+
+.footer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: clamp(12px, 3.1vw, 13px);
+  color: var(--sage-light);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+a.footer-row:hover,
+a.footer-row:focus-visible {
+  color: var(--brass-rich);
+  outline: none;
+}
+
+a.footer-row:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-row svg {
+  flex-shrink: 0;
+}
+
+.footer-divider {
+  height: 1px;
+  background: rgba(247, 245, 240, 0.12);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-note {
+  font-size: clamp(11.5px, 3vw, 12.5px);
+  font-weight: 500;
+  color: rgba(247, 245, 240, 0.9);
+  line-height: 1.5;
+}
+
+.footer-copy {
+  font-size: 11px;
+  color: rgba(184, 203, 191, 0.62);
+}
+
+/* ====== 8. TOMBOL PANAH HALUS "KE ATAS" (UNTUK HALAMAN PANJANG) ====== */
+.scroll-top-btn {
+  position: fixed;
+  right: max(18px, var(--safe-right));
+  bottom: calc(20px + var(--safe-bottom));
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(215, 192, 121, 0.55);
+  background: rgba(11, 59, 36, 0.94);
+  color: var(--brass-rich);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(7, 39, 23, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.22s var(--ease-out-expo), transform 0.22s var(--ease-out-expo), background 0.18s ease;
+}
+
+.scroll-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.scroll-top-btn:hover,
+.scroll-top-btn:focus-visible {
+  background: var(--green-dark);
+  transform: translate3d(0, -2px, 0);
+  outline: none;
+}
+
+.scroll-top-btn:active {
+  transform: scale(0.94);
+}
+
+/* ====== 9. PENYESUAIAN OTOMATIS TABLET & LAPTOP / DESKTOP ====== */
+@media (min-width: 768px) {
+  /* Header menyatu 1 baris rapi: logo di kiri, tab menu di kanan */
+  .sticky-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: max(var(--pad-x), calc((100% - var(--container-max)) / 2 + var(--pad-x)));
+    padding-right: max(var(--pad-x), calc((100% - var(--container-max)) / 2 + var(--pad-x)));
+  }
+
+  .top-bar {
+    padding: 16px 0;
+  }
+
+  .tabs {
+    padding: 0;
+    gap: 28px;
+    justify-content: flex-end;
+    overflow-x: visible;
+  }
+
+  .tab-link {
+    font-size: 14.5px;
+    padding: 20px 4px;
+  }
+
+  .tab-link.active::after {
+    width: 100%;
+  }
+
+  /* Konten menu otomatis 2 kolom agar lega di tablet & laptop */
+  .menu-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: clamp(28px, 4vw, 52px);
+    row-gap: clamp(28px, 3.6vw, 40px);
+    padding-top: clamp(28px, 3.5vw, 42px);
+    padding-bottom: clamp(44px, 5vw, 64px);
+  }
+
+  /* Info footer sejajar horizontal rapi di layar lebar */
+  .footer-info {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+  }
+
+  .footer-bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+}
+
+/* ====== 9. ANIMASI TRANSISI HALUS (GPU-ACCELERATED 60FPS) ====== */
+@keyframes pageEnterUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageEnterFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageEnterFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Animasi muncul satu per satu untuk SEMUA item (buttery 60fps tanpa bentrok fade ganda) */
+.reveal-item {
+  opacity: 0;
+  animation: itemCascadeIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 0ms) forwards;
+  will-change: transform, opacity;
+}
+
+.reveal-item.from-right {
+  animation-name: itemCascadeFromRight;
+}
+
+.reveal-item.from-left {
+  animation-name: itemCascadeFromLeft;
+}
+
+@keyframes itemCascadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes itemCascadeFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(14px, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes itemCascadeFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabLineIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-shell,
+  .menu-body,
+  .menu-body > *,
+  .menu-row,
+  .reveal-item,
+  .tab-link,
+  .tab-link.active::after,
+  .scroll-top-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .reveal-item {
+    opacity: 1 !important;
+  }
+}

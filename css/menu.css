@@ -1,0 +1,175 @@
+/* =========================================================
+   MENU.CSS — KOMPONEN KHUSUS HALAMAN MENU
+   1. Kartu Pilihan Barista (di coffee.html)
+   2. Kartu Zona Playbox PS4 & Tarif (di playbox.html)
+   Responsif otomatis untuk HP, Tablet, hingga Laptop/Desktop
+========================================================= */
+
+/* ====== 1. KARTU "PILIHAN BARISTA" (COFFEE.HTML) ====== */
+.barista-card {
+  background: var(--green);
+  border-radius: 18px;
+  padding: clamp(18px, 4.8vw, 26px) clamp(18px, 4.8vw, 28px) clamp(16px, 4vw, 22px);
+  color: var(--paper-top);
+  box-shadow: 0 10px 24px rgba(7, 39, 23, 0.13);
+}
+
+.barista-eyebrow {
+  font-size: clamp(9.5px, 2.5vw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--brass);
+  margin-bottom: 3px;
+}
+
+.barista-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: clamp(17.5px, 4.5vw, 22px);
+  letter-spacing: -0.01em;
+  color: var(--paper-top);
+  margin-bottom: 14px;
+}
+
+.barista-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(12px, 3.2vw, 15px) 0;
+  border-top: 1px solid rgba(247, 245, 240, 0.14);
+}
+
+.barista-row:last-child {
+  padding-bottom: 4px;
+}
+
+.barista-name {
+  font-size: clamp(14px, 3.7vw, 15.5px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--paper-top);
+}
+
+.barista-desc {
+  font-size: clamp(11px, 2.9vw, 12.5px);
+  color: var(--sage-light);
+  margin-top: 2px;
+}
+
+.barista-price {
+  font-size: clamp(14.5px, 3.8vw, 16px);
+  font-weight: 700;
+  color: var(--brass-rich);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ====== 2. KARTU ZONA PLAYBOX PS4 (PLAYBOX.HTML) ====== */
+.playbox-hero {
+  background: var(--green);
+  border-radius: 20px;
+  padding: clamp(20px, 5.5vw, 32px) clamp(18px, 5vw, 32px);
+  color: var(--paper-top);
+  box-shadow: 0 10px 24px rgba(7, 39, 23, 0.13);
+}
+
+.playbox-hero h2 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  font-size: clamp(21px, 5.8vw, 30px);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  margin: 8px 0 10px;
+}
+
+.playbox-hero p {
+  font-size: clamp(12.5px, 3.3vw, 14.5px);
+  line-height: 1.6;
+  color: #bdd0c4;
+  max-width: 520px;
+}
+
+/* Grid 2 kolom tarif Playbox 24" & 32" */
+.rate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 3vw, 18px);
+}
+
+.rate-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(15px, 4.2vw, 22px) clamp(14px, 3.8vw, 22px);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.rate-card:hover {
+  border-color: rgba(11, 59, 36, 0.28);
+  transform: translateY(-2px);
+}
+
+.rate-label {
+  font-size: clamp(12.5px, 3.3vw, 14px);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rate-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+
+.rate-price {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: clamp(24px, 6.8vw, 34px);
+  letter-spacing: -0.02em;
+  color: var(--green);
+}
+
+.rate-unit {
+  font-size: clamp(11px, 2.9vw, 12.5px);
+  color: var(--muted);
+}
+
+.rate-sub {
+  font-size: clamp(11px, 2.9vw, 12.5px);
+  color: var(--muted);
+}
+
+/* Layar HP ekstra sempit (< 320px): kartu tarif otomatis susun 1 kolom */
+@media (max-width: 319px) {
+  .rate-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ====== 3. PENYESUAIAN OTOMATIS TABLET & LAPTOP / DESKTOP ====== */
+@media (min-width: 768px) {
+  .barista-card,
+  .playbox-hero,
+  .rate-grid,
+  .playbox-hero ~ .menu-section {
+    grid-column: 1 / -1;
+  }
+
+  /* Pilihan Barista: 2 item rekomendasi tertata rapi berdampingan */
+  .barista-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+
+  .barista-eyebrow,
+  .barista-title {
+    grid-column: 1 / -1;
+  }
+
+  .barista-row:last-child {
+    padding-bottom: clamp(12px, 3.2vw, 15px);
+  }
+}

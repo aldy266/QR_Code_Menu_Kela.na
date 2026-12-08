@@ -1,18 +1,35 @@
 /* =========================================================
-   MAIN.JS — ZERO-RELOAD TAB SWAP (BEBAS GLITCH/KEDIP),
+   MAIN.JS — ZERO-RELOAD TAB SWAP (CLEAN URLS VERCEL & LOKAL),
    ANIMASI MUNCUL SATU PER SATU, KILAS SENTUH HP, & TOMBOL ↑
 ========================================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
-  const PAGE_ORDER = ['index.html', 'coffee.html', 'non-coffee.html', 'food.html', 'playbox.html'];
-  const MENU_PAGES = ['coffee.html', 'non-coffee.html', 'food.html', 'playbox.html'];
+  const PAGE_ORDER = ['index', 'coffee', 'non-coffee', 'food', 'playbox'];
+  const MENU_PAGES = ['coffee', 'non-coffee', 'food', 'playbox'];
   const shell = document.querySelector('.mobile-shell');
   const menuBody = document.querySelector('.menu-body');
   const tabLinks = Array.from(document.querySelectorAll('.tabs .tab-link'));
-  const canInstantSwap = Boolean(menuBody) && window.location.protocol !== 'file:';
+  const isLocalFile = window.location.protocol === 'file:';
+  const isLocalHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+  const useCleanUrls = !isLocalFile && !isLocalHost;
+  const canInstantSwap = Boolean(menuBody) && !isLocalFile;
   const pageCache = new Map();
 
-  let currentFile = window.location.pathname.split('/').pop() || 'index.html';
+  // Normalisasi nama halaman dari path ("/", "/index.html", "/coffee", "/coffee.html" -> "index" / "coffee")
+  function normalizePage(pathStr) {
+    const clean = (pathStr || '').split('?')[0].split('#')[0].replace(/\/+$/, '');
+    const seg = clean.split('/').pop() || '';
+    if (!seg || seg === '.' || seg === 'index' || seg === 'index.html') return 'index';
+    return seg.replace(/\.html$/i, '');
+  }
+
+  // Bangun URL tujuan bersih (/coffee di Vercel, coffee.html di Live Server lokal)
+  function pageToUrl(pageKey) {
+    if (pageKey === 'index') return useCleanUrls ? '/' : './';
+    return useCleanUrls ? `/${pageKey}` : `${pageKey}.html`;
+  }
+
+  let currentPage = normalizePage(window.location.pathname);
   let isSwapping = false;
 
   // ====== HELPER 1: ANIMASI MUNCUL SATU PER SATU (SEMUA ITEM, HALUS 60FPS) ======
@@ -25,7 +42,6 @@ document.addEventListener('DOMContentLoaded', () => {
     revealNodes.forEach((node, idx) => {
       node.classList.remove('reveal-item', 'from-right', 'from-left');
       node.style.setProperty('--stagger-delay', `${idx * stepMs}ms`);
-      // Paksa reflow tipis hanya jika perlu saat swap instan
       void node.offsetWidth;
       node.classList.add('reveal-item');
       if (dir === 'right') node.classList.add('from-right');
@@ -71,9 +87,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ====== HELPER 3: PRE-FETCH & PARSE HALAMAN MENU KE RAM (BEBAS LOADING) ======
-  async function loadPageData(file) {
-    if (pageCache.has(file)) return pageCache.get(file);
-    const res = await fetch(file, { credentials: 'same-origin' });
+  async function loadPageData(pageKey) {
+    if (pageCache.has(pageKey)) return pageCache.get(pageKey);
+    const fetchUrl = pageToUrl(pageKey);
+    const res = await fetch(fetchUrl, { credentials: 'same-origin' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const html = await res.text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -83,31 +100,30 @@ document.addEventListener('DOMContentLoaded', () => {
       title: doc.title || document.title,
       bodyHTML: main.innerHTML,
     };
-    pageCache.set(file, data);
+    pageCache.set(pageKey, data);
     return data;
   }
 
-  function updateActiveTab(targetFile) {
+  function updateActiveTab(targetPage) {
     tabLinks.forEach((a) => {
-      const hrefFile = (a.getAttribute('href') || '').split('/').pop();
-      a.classList.toggle('active', hrefFile === targetFile);
+      const hrefPage = normalizePage(a.getAttribute('href') || '');
+      a.classList.toggle('active', hrefPage === targetPage);
     });
   }
 
   // Simpan halaman aktif saat ini ke cache + preload 3 tab menu lain di latar belakang
-  if (canInstantSwap) {
-    pageCache.set(currentFile, {
+  if (canInstantSwap && MENU_PAGES.includes(currentPage)) {
+    pageCache.set(currentPage, {
       title: document.title,
       bodyHTML: menuBody.innerHTML,
     });
     if (history.replaceState) {
-      history.replaceState({ file: currentFile }, '', currentFile);
+      history.replaceState({ page: currentPage }, '', pageToUrl(currentPage));
     }
-    // Diam-diam muat 3 halaman menu lainnya ke memori agar pindah tab 0ms tanpa kedip!
     setTimeout(() => {
-      MENU_PAGES.forEach((f) => {
-        if (f !== currentFile) {
-          loadPageData(f).catch(() => {});
+      MENU_PAGES.forEach((p) => {
+        if (p !== currentPage) {
+          loadPageData(p).catch(() => {});
         }
       });
     }, 150);
@@ -131,33 +147,33 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ====== 3. SWAP TAB INSTAN TANPA RELOAD (HEADER & FOOTER DIAM TENANG) ======
-  async function swapMenuTab(targetFile, pushHistory = true) {
+  async function swapMenuTab(targetPage, pushHistory = true) {
     if (!canInstantSwap || isSwapping) return false;
-    if (targetFile === currentFile) {
+    if (targetPage === currentPage) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return true;
     }
 
     isSwapping = true;
-    const prevIdx = PAGE_ORDER.indexOf(currentFile);
-    const nextIdx = PAGE_ORDER.indexOf(targetFile);
+    const prevIdx = PAGE_ORDER.indexOf(currentPage);
+    const nextIdx = PAGE_ORDER.indexOf(targetPage);
     const dir = nextIdx > prevIdx ? 'right' : 'left';
 
-    updateActiveTab(targetFile);
+    updateActiveTab(targetPage);
     menuBody.classList.add(dir === 'right' ? 'leave-to-left' : 'leave-to-right');
 
     try {
       const [data] = await Promise.all([
-        loadPageData(targetFile),
+        loadPageData(targetPage),
         new Promise((resolve) => setTimeout(resolve, 140)),
       ]);
 
       menuBody.innerHTML = data.bodyHTML;
       document.title = data.title;
-      currentFile = targetFile;
+      currentPage = targetPage;
 
       if (pushHistory && history.pushState) {
-        history.pushState({ file: targetFile }, '', targetFile);
+        history.pushState({ page: targetPage }, '', pageToUrl(targetPage));
       }
 
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -168,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     } catch {
       isSwapping = false;
-      window.location.href = targetFile;
+      window.location.href = pageToUrl(targetPage);
       return false;
     }
   }
@@ -176,9 +192,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Dukung tombol Back / Forward browser tanpa reload
   if (canInstantSwap) {
     window.addEventListener('popstate', (event) => {
-      const targetFile = (event.state && event.state.file) || window.location.pathname.split('/').pop() || 'coffee.html';
-      if (MENU_PAGES.includes(targetFile) && targetFile !== currentFile) {
-        swapMenuTab(targetFile, false);
+      const targetPage = (event.state && event.state.page) || normalizePage(window.location.pathname);
+      if (MENU_PAGES.includes(targetPage) && targetPage !== currentPage) {
+        swapMenuTab(targetPage, false);
       }
     });
   }
@@ -186,36 +202,38 @@ document.addEventListener('DOMContentLoaded', () => {
   // ====== 4. HANDLER KLIK TAB & TOMBOL MENU ======
   document.querySelectorAll('a[data-transition], .tabs .tab-link').forEach((link) => {
     link.addEventListener('click', (event) => {
-      const targetUrl = link.getAttribute('href');
-      if (!targetUrl || targetUrl.startsWith('http') || targetUrl.startsWith('#')) return;
+      const targetHref = link.getAttribute('href');
+      if (!targetHref || targetHref.startsWith('http') || targetHref.startsWith('#')) return;
 
-      const targetFile = targetUrl.split('/').pop();
+      const targetPage = normalizePage(targetHref);
+      if (!PAGE_ORDER.includes(targetPage)) return;
+
       event.preventDefault();
+      const destUrl = pageToUrl(targetPage);
 
       // Pindah antar 4 tab menu: pakai swap instan TANPA memuat ulang halaman!
-      if (canInstantSwap && MENU_PAGES.includes(currentFile) && MENU_PAGES.includes(targetFile)) {
-        swapMenuTab(targetFile, true);
+      if (canInstantSwap && MENU_PAGES.includes(currentPage) && MENU_PAGES.includes(targetPage)) {
+        swapMenuTab(targetPage, true);
         return;
       }
 
-      const currentIdx = PAGE_ORDER.indexOf(currentFile);
-      const targetIdx = PAGE_ORDER.indexOf(targetFile);
+      const currentIdx = PAGE_ORDER.indexOf(currentPage);
+      const targetIdx = PAGE_ORDER.indexOf(targetPage);
 
-      if (currentFile === 'index.html') {
+      if (currentPage === 'index') {
         sessionStorage.setItem('kelana_nav_dir', 'bottom');
-        // Tampilkan warna emas pekat dulu dengan jelas (320ms) baru masuk halus ke menu
         if (link.classList.contains('cta-btn')) {
           link.classList.add('is-tapped');
           setTimeout(() => {
             if (shell) shell.classList.add('page-leaving');
           }, 320);
           setTimeout(() => {
-            window.location.href = targetUrl;
+            window.location.href = destUrl;
           }, 490);
           return;
         }
         if (shell) shell.classList.add('page-leaving');
-      } else if (targetFile === 'index.html') {
+      } else if (targetPage === 'index') {
         sessionStorage.removeItem('kelana_nav_dir');
         if (menuBody) menuBody.classList.add('leave-to-down');
         if (shell) shell.classList.add('page-leaving');
@@ -228,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       setTimeout(() => {
-        window.location.href = targetUrl;
+        window.location.href = destUrl;
       }, 170);
     });
   });

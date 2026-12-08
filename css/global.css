@@ -64,7 +64,6 @@ body {
   background: var(--paper-mid);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 
 /* Wadah utama penuh otomatis mengikuti ukuran layar perangkat */
@@ -168,16 +167,18 @@ body {
   color: var(--brass-text);
 }
 
-/* ====== 5. HEADER & TAB KATEGORI (STICKY ATAS) ====== */
+/* ====== 5. HEADER & TAB KATEGORI (STICKY ATAS — KOKOH DI GPU HP) ====== */
 .sticky-head {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(248, 246, 241, 0.94);
+  background: rgba(248, 246, 241, 0.96);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   padding-top: var(--safe-top);
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
 }
 
 .top-bar {
@@ -269,14 +270,6 @@ body {
 .menu-body.leave-to-down {
   opacity: 0;
   pointer-events: none;
-}
-
-.footer {
-  transition: opacity 0.14s ease;
-}
-
-.footer.is-swapping {
-  opacity: 0;
 }
 
 .menu-section {
@@ -604,10 +597,10 @@ a.footer-row:hover span {
   }
 }
 
-/* Animasi muncul satu per satu untuk SEMUA item (buttery 60fps tanpa bentrok fade ganda) */
+/* Animasi muncul satu per satu yang halus & responsif (0 jeda layar kosong) */
 .reveal-item {
   opacity: 0;
-  animation: itemCascadeIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 0ms) forwards;
+  animation: itemCascadeIn 0.46s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 0ms) forwards;
   will-change: transform, opacity;
 }
 
@@ -622,7 +615,7 @@ a.footer-row:hover span {
 @keyframes itemCascadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
@@ -633,7 +626,7 @@ a.footer-row:hover span {
 @keyframes itemCascadeFromRight {
   from {
     opacity: 0;
-    transform: translate3d(14px, 8px, 0);
+    transform: translate3d(12px, 6px, 0);
   }
   to {
     opacity: 1;
@@ -644,7 +637,7 @@ a.footer-row:hover span {
 @keyframes itemCascadeFromLeft {
   from {
     opacity: 0;
-    transform: translate3d(-14px, 8px, 0);
+    transform: translate3d(-12px, 6px, 0);
   }
   to {
     opacity: 1;

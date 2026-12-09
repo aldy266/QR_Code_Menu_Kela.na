@@ -4,6 +4,28 @@
 ========================================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // ====== SAKLAR MODE DEMO ======
+  // Ubah ke false saat pihak Kela.na sudah sepakat pakai resmi -> seluruh label & watermark DEMO hilang otomatis!
+  const IS_DEMO_MODE = true;
+
+  if (IS_DEMO_MODE) {
+    document.body.classList.add('is-demo');
+    if (document.querySelector('.welcome-screen')) {
+      document.body.classList.add('is-demo-dark');
+    }
+
+    const ribbon = document.createElement('div');
+    ribbon.className = 'demo-ribbon';
+    ribbon.textContent = 'MODE DEMO  •  PRATINJAU MENU (BELUM UNTUK CETAK QR)';
+    document.body.prepend(ribbon);
+
+    const wm = document.createElement('div');
+    wm.className = 'demo-watermark';
+    wm.setAttribute('aria-hidden', 'true');
+    wm.innerHTML = '<span>DEMO PREVIEW</span><span>DEMO PREVIEW</span><span>DEMO PREVIEW</span>';
+    document.body.appendChild(wm);
+  }
+
   const PAGE_ORDER = ['index', 'coffee', 'non-coffee', 'food', 'playbox'];
   const MENU_PAGES = ['coffee', 'non-coffee', 'food', 'playbox'];
   const shell = document.querySelector('.mobile-shell');
